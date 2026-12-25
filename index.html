@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>카메라맨이 제일 빠르다</title>
+<meta name="claude:search" content="애니 속 싸움을 쫓아가며 찍는 카메라맨이 되는 3D 파쿠르 액션 게임. 간판과 전깃줄이 가득한 도시에서 거리와 옥상을 달리고 벽을 타면서, 싸우는 두 캐릭터를 3인칭 화면과 1인칭 뷰파인더로 화면에 담는다. 셀 애니메이션 느낌의 그림에 만화 효과음, 흑백 회상 장면, 필살기 장면이 나오고, 끝나면 방송 화면과 그때 카메라맨의 모습을 나란히 보여 주고, 명장면을 골라 소리까지 담긴 영상 파일(MP4)로 뽑을 수 있다. 카메라맨 유머 게임, 추격 촬영 게임으로도 부를 수 있다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Black Han Sans";src:url(fonts/black-han-sans-korean-400-normal.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7AF;font-display:swap}
+@font-face{font-family:"Black Han Sans";src:url(fonts/black-han-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:"IBM Plex Sans KR";font-weight:400 700;src:url(fonts/ibm-plex-sans-kr-korean-600-normal.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7AF;font-display:swap}
+@font-face{font-family:"IBM Plex Sans KR";font-weight:400 700;src:url(fonts/ibm-plex-sans-kr-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:"Nanum Pen Script";src:url(fonts/nanum-pen-script-korean-400-normal.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7AF;font-display:swap}
+@font-face{font-family:"Nanum Pen Script";src:url(fonts/nanum-pen-script-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+:root{color-scheme:light;--ink:#141b33;--paper:#fbfdff;--red:#e8281a;--sun:#ffc21a;--blue:#1f5cff;--line:#c4cfe4;--big:"Black Han Sans","Malgun Gothic",sans-serif;--pen:"Nanum Pen Script","Malgun Gothic",cursive;--g:clamp(12px,1.7vw,26px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#5aa6f8;color:var(--ink);font:600 clamp(15px,1.05vw,17px)/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;word-break:keep-all}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+.layer{position:fixed;inset:0;display:none}
+body[data-scene=title] #title,body[data-scene=pause] #pause,body[data-scene=over] #over,body[data-scene=end] #end,body[data-scene=fail] #fail,body[data-scene=boot] #boot,body[data-scene=studio] #studio{display:flex}
+body[data-scene=reel] #reel,body[data-scene=play] #hud,body[data-scene=pause] #hud{display:block}
+body[data-scene=play]{cursor:none}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--ink);background:transparent;min-height:46px;padding:8px 20px;border-radius:4px}
+button:hover{background:var(--ink);color:var(--paper)}
+button.main{background:var(--ink);color:var(--paper);font:400 clamp(20px,1.8vw,28px)/1.1 var(--big);padding:14px 30px}
+button.main:hover{background:var(--red);border-color:var(--red)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+kbd,b.k{display:inline-block;font:inherit;font-size:.9em;min-width:2em;text-align:center;padding:1px 8px;border:2px solid currentColor;border-radius:5px;line-height:1.45;white-space:nowrap}
+
+/* 타이틀, 결과: 노란 콘티 용지 */
+.sheet{scrollbar-width:thin;scrollbar-color:rgba(20,27,51,.45) transparent;background:var(--sun);width:min(58%,820px);height:100%;padding:clamp(20px,4.4vh,56px) clamp(60px,8vw,130px) clamp(20px,4.4vh,56px) clamp(20px,4.4vw,72px);clip-path:polygon(0 0,100% 0,calc(100% - clamp(40px,6vw,96px)) 100%,0 100%);display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6vh,28px);overflow-y:auto}
+.sheet h1,.sheet h2{font:400 clamp(44px,min(6.7vw,13vh),112px)/.98 var(--big);margin:0;letter-spacing:-.01em}
+.sheet h2{font-size:clamp(28px,min(3.4vw,6vh),54px);line-height:1.08}
+.qa{font:400 clamp(20px,min(1.9vw,3.6vh),30px)/1.2 var(--pen);margin:0}
+.qa span{display:block}.qa span+span{padding-left:1.1em}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:9px 12px;margin:0;align-items:center}
+.keys dt{justify-self:start}.keys dd{margin:0}
+.goal{margin:0;max-width:34em;text-wrap:balance}
+#gpu{margin:0;max-width:40em;font-size:.94em;line-height:1.5}
+.need{display:none;font-weight:700}
+@media (hover:none) and (pointer:coarse){.need{display:block}#title .keys{display:none}}
+
+/* 플레이 화면 */
+#hud{pointer-events:none}
+#hud>*{position:absolute}
+#air{top:var(--g);left:50%;width:clamp(200px,27vw,430px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:7px 12px 10px}
+#air p{margin:0 0 5px;display:flex;justify-content:space-between;font-size:.92em;line-height:1.3}
+#air i,#hp i,#cut i{display:block;height:10px;background:#3b4668;border-radius:5px;overflow:hidden}
+#airFill,#hpFill,#cutBar,#dashFill{display:block;height:100%;transform-origin:left;background:#fff;border-radius:inherit}
+#air.low{background:var(--red)}#air.low i{background:#8f1409}
+#tv{font:400 1.25em/1 var(--big)}
+#cut{top:var(--g);left:var(--g);width:clamp(190px,18.5vw,290px);background:var(--paper);border-radius:3px;opacity:0;transform:translateX(-112%) rotate(-3deg);transition:transform .28s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+#cut.on{opacity:1;transform:none}#cut.in{animation:pop .22s}#tv.pop{animation:pop .5s}#tv{display:inline-block;position:relative;z-index:1}   /* 게이지보다 나중에 그린다. 먼저 그리면 톡 튈 때마다 게이지까지 따로 합성된다 */
+
+#cut header{display:flex;justify-content:space-between;padding:5px 12px;border-bottom:1.5px solid var(--ink)}
+#cut header b{font-weight:600}#cutTime{font:400 1.2em/1.25 var(--big)}
+#cut svg{display:block;width:100%;height:auto;padding:8px 12px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#cut svg .r{stroke:var(--red)}
+#cut .memo{border-top:1.5px solid var(--ink);padding:7px 12px 9px}
+#cut h3{margin:0;font:400 1.35em/1.15 var(--big)}
+#cut .memo p{margin:3px 0 8px;font:400 1.4em/1.08 var(--pen)}
+#cut i{height:7px;background:#dbe4f4}#cutBar{background:var(--ink)}
+#cut.hot #cutBar,#cut.hot header{background:var(--red);color:#fff}
+#hp{left:var(--g);bottom:var(--g);width:clamp(170px,19vw,300px);background:var(--ink);color:#fff;border-radius:6px;padding:7px 12px 11px}
+#hp p{margin:0 0 5px;display:flex;justify-content:space-between;font-size:.92em;line-height:1.3}
+#hp i{height:12px}#hpFill{background:#4fe3a5}#hp.low #hpFill{background:#ff6a4d}
+#hp i+i{height:4px;margin-top:5px;width:46%}#dashFill{background:#8fdcff}
+#mon{right:var(--g);bottom:var(--g);width:clamp(210px,25vw,430px);border:3px solid var(--ink);border-radius:6px;transition:opacity .1s}
+#monView{aspect-ratio:16/9}
+#mon footer{background:var(--ink);color:#fff;display:flex;justify-content:space-between;gap:8px;padding:4px 10px;font-size:.92em}
+#mon.good{border-color:#12a878}#mon.good footer{background:#0c8a62}#mon.bad{border-color:var(--red)}#mon.bad footer{background:var(--red)}
+.rec::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#ff3526;margin-right:.45em}
+#mon.bad .rec::before{background:#fff}
+#talk{width:max-content;left:50%;bottom:calc(var(--g) + 2.2vh);transform:translateX(-50%);max-width:min(46vw,680px);display:none;align-items:center;gap:10px;background:rgba(251,253,255,.95);border-radius:6px;padding:8px 16px 8px 8px;font-size:1.12em;line-height:1.35}
+#talk.on{display:flex}#talk.pop{animation:pop .2s}
+#who{color:#fff;border-radius:4px;padding:3px 9px;font-size:.84em;white-space:nowrap;flex:none}
+#tip{left:50%;bottom:calc(var(--g) + 11.5vh);transform:translateX(-50%);display:none;background:var(--ink);color:#fff;border-radius:6px;padding:7px 16px;white-space:nowrap}
+#tip.on{display:block}#tip b{color:var(--sun)}
+#call{inset:0;display:none;place-items:center;font:400 clamp(70px,15vw,230px)/1 var(--big);color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill}
+#call.on{display:grid}#call.go{color:var(--sun);animation:slam .7s both}
+#stamp{position:absolute;right:-46px;bottom:-40px;z-index:1;width:clamp(150px,14.5vw,230px);aspect-ratio:1;border:.5em solid var(--red);border-radius:50%;background:rgba(251,253,255,.95);color:var(--red);display:grid;place-content:center;text-align:center;opacity:0}
+#stamp.ng{border-color:var(--ink);color:var(--ink)}
+#stamp.hit{animation:stamp 1.5s both}
+#stampBig{font:400 clamp(54px,5.6vw,92px)/.9 var(--big)}#stampSub{font:400 clamp(15px,1.3vw,21px)/1.15 var(--big)}
+#arrow{left:0;top:0;display:none;place-items:center;gap:2px;width:120px;height:92px;color:#fff}
+#arrow.on{display:grid}
+#arrowTip{width:46px;height:46px;background:var(--red);clip-path:polygon(0 14%,58% 14%,100% 50%,58% 86%,0 86%,26% 50%)}
+#arrowText{background:var(--red);border-radius:4px;padding:1px 9px;font-size:.92em;white-space:nowrap}
+#mark{left:0;top:0;display:none;background:var(--sun);border-radius:5px;padding:4px 12px;font:400 1.15em/1.3 var(--big);white-space:nowrap}
+#mark.on{display:block}
+
+/* 뷰파인더 */
+#finder{inset:0;display:none}
+.finder #finder{display:block}.finder #mon{opacity:0}
+.gag #air,.gag #hp,.gag #cut,.gag .tg,.gag #zoom,.gag #tip,.gag #arrow{display:none!important}
+#finder::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--fw,100vw)*.91);height:calc(var(--fh,100vh)*.89);transform:translate(-50%,-50%);--c:#fff;--l:clamp(26px,3.4vw,54px);background:linear-gradient(var(--c) 0 0) 0 0/var(--l) 3px,linear-gradient(var(--c) 0 0) 0 0/3px var(--l),linear-gradient(var(--c) 0 0) 100% 0/var(--l) 3px,linear-gradient(var(--c) 0 0) 100% 0/3px var(--l),linear-gradient(var(--c) 0 0) 0 100%/var(--l) 3px,linear-gradient(var(--c) 0 0) 0 100%/3px var(--l),linear-gradient(var(--c) 0 0) 100% 100%/var(--l) 3px,linear-gradient(var(--c) 0 0) 100% 100%/3px var(--l);background-repeat:no-repeat}
+#finder::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;background:linear-gradient(#fff 0 0) 50%/2px 100% no-repeat,linear-gradient(#fff 0 0) 50%/100% 2px no-repeat;opacity:.8}
+#tc2{position:absolute;right:calc(50% - var(--fw,100vw)*.455 + 20px);top:calc(50% - var(--fh,100vh)*.445 + 16px);color:#fff;font-size:1.2em;text-shadow:0 0 5px #0a1030;font-variant-numeric:tabular-nums}
+#zoom{position:absolute;right:calc(50% - var(--fw,100vw)*.455 + 26px);top:30%;height:40%;width:4px;background:rgba(255,255,255,.55);border-radius:2px}
+#zoom::before{content:"";position:absolute;left:-8px;width:20px;height:8px;border-radius:3px;background:#fff;bottom:calc(var(--z,0)*100% - 4px)}
+#zoom::after{content:"휠로 줌";position:absolute;right:20px;top:-6px;color:#fff;font-size:.9em;white-space:nowrap;text-shadow:0 0 5px #0a1030}
+#stunt{position:absolute;left:50%;bottom:24%;transform:translateX(-50%) rotate(-3deg);display:none;background:var(--sun);border-radius:5px;padding:4px 18px;font:400 clamp(24px,2.5vw,42px)/1.25 var(--big)}
+#stunt.on{display:block;animation:pop .2s}
+.tg{position:absolute;left:0;top:0;display:none;border:2.5px solid #fff;border-radius:4px;clip-path:polygon(0 0,26% 0,26% 18%,74% 18%,74% 0,100% 0,100% 100%,74% 100%,74% 82%,26% 82%,26% 100%,0 100%)}
+.tg.on{display:block}.tg.ok{border-color:#7dff9a}
+#haze{inset:0;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,transparent 42%,rgba(250,240,214,.92) 100%)}
+.memory #haze{opacity:1}
+
+/* 일시정지, 방송 사고, 메이킹 */
+#pause{background:rgba(20,27,51,.62);align-items:center;justify-content:center;padding:16px}
+.card{background:var(--paper);border-radius:8px;padding:clamp(18px,3vh,36px) clamp(18px,3vw,44px);max-width:640px;display:grid;gap:18px;max-height:100%;overflow-y:auto}
+.card h2{font:400 clamp(32px,4vw,54px)/1 var(--big);margin:0}
+label{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;accent-color:var(--red);height:28px}
+#over{align-items:center;justify-content:center;background:linear-gradient(90deg,#c9cdd6 0 14.28%,#d6cf2f 0 28.57%,#25c5c9 0 42.86%,#2dbd3a 0 57.14%,#c637c2 0 71.43%,#d1342b 0 85.71%,#2b3fd0 0)}
+#over::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(90deg,#2b3fd0 0 14.28%,#10131f 0 28.57%,#c637c2 0 42.86%,#10131f 0 57.14%,#25c5c9 0 71.43%,#10131f 0 85.71%,#c9cdd6 0)}
+#over>div{position:relative;z-index:1;background:#10131f;color:#fff;padding:clamp(20px,4vh,44px) clamp(24px,5vw,76px);text-align:center;display:grid;gap:16px;justify-items:center;margin:16px}
+#over h2{font:400 clamp(44px,8vw,112px)/1 var(--big);margin:0}#over p{margin:0}
+#over button{border-color:#fff}#over button.main{background:#fff;color:#10131f}#over button:hover{background:var(--sun);color:#10131f;border-color:var(--sun)}
+#reel .pane{position:absolute;bottom:var(--g);padding:6px 16px;border-radius:5px;font:400 clamp(17px,2vw,32px)/1.25 var(--big)}
+#reel .a{left:var(--g);background:var(--paper)}#reel .b{right:var(--g);background:var(--sun)}
+#reel::before{content:"";position:absolute;left:calc(50% - 4px);top:0;width:8px;height:100%;background:var(--ink)}
+#reelCard{position:absolute;top:var(--g);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:8px 20px;display:flex;gap:14px;align-items:baseline;white-space:nowrap}
+#reelCard b{font:400 clamp(20px,2.3vw,36px)/1.2 var(--big)}#reelCard.pop{animation:pop .25s}
+#reelBar{position:absolute;right:var(--g);top:var(--g);display:flex;gap:10px}#reelBar button{background:var(--paper)}#reelBar button:hover{background:var(--ink)}
+#sub{position:absolute;left:50%;bottom:5.6vh;transform:translateX(-50%);width:max-content;max-width:min(92vw,1500px);margin:0;display:none;text-align:center;color:#fff;font-size:clamp(20px,min(2.95vw,5.2vh),62px);line-height:1.3;text-shadow:0.075em 0 0 var(--ink),0.065em 0.037em 0 var(--ink),0.038em 0.065em 0 var(--ink),0 0.075em 0 var(--ink),-0.037em 0.065em 0 var(--ink),-0.065em 0.037em 0 var(--ink),-0.075em 0 0 var(--ink),-0.065em -0.037em 0 var(--ink),-0.038em -0.065em 0 var(--ink),0 -0.075em 0 var(--ink),0.038em -0.065em 0 var(--ink),0.065em -0.038em 0 var(--ink)}
+#subWho{display:table;margin:0 auto .12em;padding:0 .5em;border-radius:6px;font-size:.58em;line-height:1.5;text-shadow:none}
+#reel.alone::before,#reel.alone .pane{display:none}#reel.alone #sub.on{display:block}
+#reel.alone #reelCard.pop{animation:pop .25s,gone .3s 1.7s forwards}
+@media (max-width:880px) and (min-aspect-ratio:1/1){#reelBar{flex-direction:column;align-items:flex-end}}
+@media (max-aspect-ratio:1/1){#reel::before{left:0;top:calc(50% - 4px);width:100%;height:8px}#reel .a{bottom:calc(50% + 42px)}#reelCard{top:calc(50% - 24px)}#reel.alone #reelCard{top:calc(var(--g) + 62px)}}
+#end .sheet{width:min(68%,1040px);gap:clamp(12px,2.2vh,24px)}
+.top{display:flex;gap:clamp(14px,2vw,30px);align-items:center}
+#grade{font:400 clamp(70px,min(9.5vw,17vh),160px)/.8 var(--big);background:var(--ink);color:var(--sun);border-radius:8px;padding:.14em .2em .16em;flex:none}
+#race,#chat{list-style:none;margin:0;padding:0}
+#race li{display:grid;grid-template-columns:28px 92px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:5px 12px;border-bottom:2px solid var(--ink)}
+#race em{font-style:normal}#race b,#race strong{font:400 1.25em/1.2 var(--big)}#race .me{background:var(--ink);color:var(--sun);border-radius:4px}#race .me span{font:400 1.25em/1.2 var(--big)}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:0}
+#stats dt{font-size:.92em}#stats dd{margin:0;font:400 1.4em/1.15 var(--big)}
+#chat li{font:400 clamp(19px,min(1.7vw,3.2vh),27px)/1.22 var(--pen)}#chat li::before{content:"↳ "}
+
+/* 편집실: 왼쪽에서 고르고 오른쪽에서 미리 본다 */
+#studio .sheet{gap:clamp(10px,2vh,22px)}#studio .sheet p{margin:0}
+#studio [data-on]{display:none}#studio[data-step=load] [data-on~=load],#studio[data-step=pick] [data-on~=pick],#studio[data-step=cook] [data-on~=cook],#studio[data-step=done] [data-on~=done]{display:block}
+#studio .row[data-on]{display:none}#studio[data-step=pick] .row[data-on~=pick],#studio[data-step=done] .row[data-on~=done]{display:flex}
+#studio[data-step=pick] #cuts{display:grid}
+#cuts{flex:none;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ink);border-radius:4px;overflow:hidden}
+.cut,#every{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-content:start;align-items:baseline;padding:15px 5px;color:#fff;font-size:.88em;line-height:1.25;cursor:pointer;--hole:repeating-linear-gradient(90deg,var(--sun) 0 7px,transparent 0 14px);background:var(--hole) 3px 5px/100% 5px repeat-x,var(--hole) 3px calc(100% - 5px)/100% 5px repeat-x}
+.cut canvas{position:static;width:100%;height:auto;aspect-ratio:16/9;grid-column:1/-1;border-radius:2px;background:#2b3556}
+.cut b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cut input{position:absolute;z-index:1;left:11px;top:21px;width:22px;height:22px;margin:0;accent-color:var(--red);cursor:pointer}
+.cut:has(input:not(:checked)) canvas{filter:grayscale(1) brightness(.45)}.cut:has(input:not(:checked)) b,.cut:has(input:not(:checked)) span{opacity:.6}
+.cut:hover b{color:var(--sun)}
+#every{grid-template-columns:auto;place-content:center;border:0;border-radius:0;font-size:1em}#every:hover{background-color:var(--red)}
+#opts{flex-wrap:wrap;gap:10px 24px}#studio[data-step=pick] #opts{display:flex}
+.seg{display:flex;align-items:center;gap:0}.seg[hidden]{display:none}.seg>b{font-weight:600;margin-right:10px}
+.seg label{display:block;position:relative;margin-left:-2px}.seg label[hidden]{display:none}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:block;border:2px solid var(--ink);padding:6px 13px;line-height:28px;white-space:nowrap}
+.seg label:hover span{background:rgba(20,27,51,.12)}.seg input:checked+span{background:var(--ink);color:var(--paper)}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+#doing,#loading{font:400 clamp(24px,2.6vw,42px)/1.15 var(--big)}
+#studio .sheet .bar{display:block;height:16px;margin:14px 0 10px;background:rgba(20,27,51,.22);border-radius:8px;overflow:hidden}
+#doneBar{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+#left{min-height:1.5em;font-variant-numeric:tabular-nums}#halt{margin-top:14px}
+#files{list-style:none;margin:0;padding:0}#files li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:2px solid var(--ink)}
+#files .see{flex:1;border:0;padding:8px 12px;text-align:left;font:400 26px/1.25 var(--big)}#files .see em{display:block;font:600 15px/1.4 "IBM Plex Sans KR","Malgun Gothic",sans-serif}
+#files .see[aria-pressed=true]{background:rgba(20,27,51,.12)}#files .see:hover{background:var(--ink)}
+#files .main{font-size:22px;padding:10px 24px}
+#desk{flex:1;align-self:stretch;margin:clamp(14px,2.4vw,40px);margin-left:0;container-type:size;display:grid;place-items:center}
+#pane{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9}#pane.tall{width:min(100cqw,56.25cqh);aspect-ratio:9/16}
+#play{display:none;width:100%;height:100%;background:#000}#studio[data-step=done] #play{display:block}
+
+#boot,#fail{align-items:center;justify-content:center;background:var(--sun);padding:20px;text-align:center}
+#boot{background:rgba(255,194,26,.996)}#boot::before{content:"";position:absolute;inset:0;z-index:-1;background:inherit;will-change:transform}   /* 한 겹으로 완전히 막으면 뒤에서 하는 판 리허설(Hud.dress)을 크롬이 건너뛰므로, 거의 불투명한 막을 두 층으로 겹친다 */
+.slow *{animation-duration:4s!important;transition-duration:3s,2s!important}
+#boot p,#fail p{font:400 clamp(26px,4vw,52px)/1.2 var(--big);margin:0}
+@keyframes gone{to{opacity:0}}
+@keyframes pop{0%{scale:.86}60%{scale:1.05}100%{scale:1}}
+@keyframes slam{0%{scale:1.7;opacity:0}22%{scale:1;opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.3) rotate(-24deg)}13%{opacity:1;transform:scale(.94) rotate(-11deg)}19%,74%{opacity:1;transform:scale(1) rotate(-11deg)}100%{opacity:0;transform:scale(1) rotate(-11deg)}}
+@media (max-width:820px){
+  .sheet,#end .sheet{width:100%;height:auto;max-height:72%;margin-top:auto;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);padding:44px 20px 20px;justify-content:flex-start}
+  #end .sheet{max-height:86%}.sheet h1{font-size:clamp(38px,11vw,72px)}.keys{grid-template-columns:auto minmax(0,1fr)}
+  #talk{max-width:calc(100vw - 32px);bottom:34vh}#tip{bottom:44vh}#cut{width:176px}#cut svg{display:none}#air{left:auto;right:var(--g);transform:none;width:calc(100vw - 230px)}
+  #studio{flex-direction:column}#desk{order:-1;width:auto;align-self:stretch;margin:14px 14px 0}#studio .sheet{flex:none;max-height:64%}#cuts{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+  #hp{width:min(41vw,300px)}#mon{width:min(49vw,430px)}#stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:620px) and (min-width:821px){.sheet h1{font-size:clamp(40px,11.5vh,70px)}.qa{font-size:20px}#end .sheet{gap:9px}#grade{font-size:62px}}
+@media (prefers-reduced-motion:reduce){#stamp.hit{animation-name:fade}#call.go,#talk.pop,#reelCard.pop{animation:none}#reel.alone #reelCard.pop{animation:gone .01s 1.7s forwards}#cut{transition:none}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body data-scene="boot">
+<canvas id="view" tabindex="-1" aria-label="게임 화면"></canvas>
+
+<section id="hud" class="layer" aria-hidden="true">
+  <div id="haze"></div>
+  <div id="finder"><div id="tgA" class="tg"></div><div id="tgB" class="tg"></div><span id="tc2" class="rec">00:00:00</span><div id="zoom"></div><span id="stunt">곡예 촬영</span></div>
+  <div id="cut"><div id="stamp"><span id="stampBig">OK</span><span id="stampSub"></span></div><header><b id="cutNo">컷 012</b><span id="cutTime">3.0초</span></header><svg id="sketch" viewBox="0 0 120 66"></svg><div class="memo"><h3 id="cutTitle">정면 충돌</h3><p id="cutTodo"></p><i><span id="cutBar"></span></i></div></div>
+  <div id="air"><p><span id="airText">방송 중</span><span>시청률 <span id="tv"><span id="tvNum">5.0</span>%</span></span></p><i><span id="airFill"></span></i></div>
+  <div id="hp"><p><span id="hpText">체력</span><span>가속</span></p><i><span id="hpFill"></span></i><i><span id="dashFill"></span></i></div>
+  <div id="mon"><div id="monView"></div><footer><span id="monText">둘 다 잡힘</span><span id="tc" class="rec">00:00:00</span></footer></div>
+  <div id="arrow"><div id="arrowTip"></div><span id="arrowText">주인공들</span></div>
+  <div id="mark">촬영 위치</div>
+  <div id="tip"></div>
+  <div id="talk"><span id="who"></span><span id="line"></span></div>
+  <div id="call">레디</div>
+</section>
+
+<section id="title" class="layer">
+  <div class="sheet">
+    <p class="qa"><span>Q. 이 애니에서 누가 제일 빠른가요?</span><span>↳ 저걸 찍고 있는 카메라맨이요.</span></p>
+    <h1>카메라맨이<br>제일 빠르다</h1>
+    <p class="goal">싸우는 두 사람을 쫓아가며 화면에 담으세요. 방송 게이지가 바닥나면 방송 사고입니다.</p>
+    <p class="need">직접 찍기는 키보드와 마우스가 있는 PC에서 할 수 있어요. 여기서는 자동 촬영을 구경하세요.</p>
+    <div class="row"><button id="start" class="main">촬영 시작</button><button class="mute">소리 끄기</button><button class="quality">화질: 높음</button><button id="edit">영상 뽑기</button></div>
+    <dl class="keys">
+      <dt><b class="k">W A S D</b></dt><dd>달리기</dd><dt><b class="k">Space</b></dt><dd>점프, 공중에서 한 번 더</dd>
+      <dt><b class="k">왼쪽 클릭</b></dt><dd>순간 가속</dd><dt><b class="k">C</b></dt><dd>슬라이딩</dd>
+      <dt><b class="k">오른쪽 클릭</b></dt><dd>누르는 동안 뷰파인더</dd><dt><b class="k">휠</b></dt><dd>뷰파인더 줌</dd>
+    </dl>
+    <p id="gpu" hidden>지금은 내장 그래픽으로 그리고 있어요. 외장 그래픽이 있다면 Windows 설정 &gt; 시스템 &gt; 디스플레이 &gt; 그래픽에서 이 브라우저를 고성능으로 바꿔 보세요. 화면이 훨씬 좋아져요.</p>
+  </div>
+</section>
+
+<section id="pause" class="layer">
+  <div class="card">
+    <h2>컷! 잠깐 쉬는 중</h2>
+    <label for="sens">마우스 감도 <input id="sens" type="range" min="0.3" max="2.5" step="0.05" value="1"></label>
+    <dl class="keys"><dt><b class="k">W A S D</b></dt><dd>달리기</dd><dt><b class="k">Space</b></dt><dd>점프</dd><dt><b class="k">왼쪽 클릭</b></dt><dd>순간 가속 (Shift도 됨)</dd><dt><b class="k">C</b></dt><dd>슬라이딩</dd><dt><b class="k">오른쪽 클릭</b></dt><dd>뷰파인더 (F도 됨)</dd><dt><b class="k">M</b></dt><dd>소리 끄기</dd></dl>
+    <div class="row"><button id="resume" class="main">이어서 찍기</button><button id="again">처음부터</button><button class="mute">소리 끄기</button><button class="quality">화질: 높음</button><button id="quit">타이틀로</button></div>
+  </div>
+</section>
+
+<section id="over" class="layer"><div><h2>방송 사고</h2><p>주인공들이 화면에서 사라졌습니다. 잠시 후 다시 방송하겠습니다.</p><div class="row"><button id="retry" class="main">다시 찍기</button><button id="home">타이틀로</button></div></div></section>
+
+<section id="reel" class="layer"><div id="reelCard"><b id="reelName">정면 충돌</b><span id="reelNo">1 / 5</span></div><span class="pane a">방송에 나간 화면</span><span class="pane b">그때 카메라맨</span><p id="sub"><b id="subWho"></b><span id="subLine"></span></p><div id="reelBar"><button id="only">방송 화면만 보기</button><button id="skip">건너뛰기</button></div></section>
+
+<section id="end" class="layer">
+  <div class="sheet">
+    <div class="top"><span id="grade">A</span><div><p class="qa"><span>Q. 오늘 방송에서 누가 제일 빨랐나요?</span></p><h2 id="answer">저걸 찍고 있는 카메라맨이요.</h2></div></div>
+    <div><p style="margin:0">건물 관통 지점 도착 순서</p><ol id="race"></ol></div>
+    <dl id="stats"></dl>
+    <div><p style="margin:0 0 2px">시청자 댓글</p><ul id="chat"></ul></div>
+    <div class="row"><button id="more" class="main">한 번 더 찍기</button><button id="airing">방송 화면만 보기</button><button id="edit2">명장면 영상으로 뽑기</button><button id="home2">타이틀로</button></div>
+  </div>
+</section>
+
+<section id="studio" class="layer" data-step="load">
+  <div class="sheet">
+    <h2>편집실</h2>
+    <p id="loading" data-on="load">필름 거는 중</p>
+    <p id="studioNote" data-on="pick"></p>
+    <div id="cuts" data-on="pick" role="group" aria-label="넣을 장면"><button id="every">모두 빼기</button></div>
+    <div id="opts" data-on="pick">
+      <div class="seg" role="radiogroup" aria-label="화면"><b>화면</b><label><input type="radio" name="view" value="both" checked><span>나란히</span></label><label><input type="radio" name="view" value="air"><span>방송 화면</span></label><label><input type="radio" name="view" value="crew"><span>카메라맨</span></label></div>
+      <div class="seg" role="radiogroup" aria-label="모양"><b>모양</b><label><input type="radio" name="shape" value="wide" checked><span>가로</span></label><label><input type="radio" name="shape" value="tall"><span>세로</span></label></div>
+      <div class="seg" role="radiogroup" aria-label="글자"><b>글자</b><label><input type="radio" name="words" value="on" checked><span>넣기</span></label><label><input type="radio" name="words" value="off"><span>빼기</span></label></div>
+      <div class="seg" role="radiogroup" aria-label="파일"><b>파일</b><label><input type="radio" name="files" value="one" checked><span>한 편으로</span></label><label><input type="radio" name="files" value="apart"><span>장면마다</span></label></div>
+      <div class="seg" id="sizes" role="radiogroup" aria-label="크기"><b>크기</b><label><input type="radio" name="size" value="full" checked><span>1080p</span></label><label><input type="radio" name="size" value="big"><span>4K</span></label></div>
+    </div>
+    <div class="row" data-on="pick"><button id="cook" class="main">영상 만들기</button><button id="leave">돌아가기</button><span id="guess"></span></div>
+    <div data-on="cook"><p id="doing" aria-live="polite"></p><span class="bar"><span id="doneBar"></span></span><p id="left"></p><button id="halt">그만두기</button></div>
+    <ul id="files" data-on="done"></ul>
+    <p id="saveNote" data-on="done" role="status"></p>
+    <div class="row" data-on="done"><button id="redo">다시 고르기</button><button id="leave2">돌아가기</button></div>
+  </div>
+  <div id="desk"><div id="pane"><video id="play" controls playsinline></video></div></div>
+</section>
+
+<section id="fail" class="layer"><p>이 브라우저에서는 3D 화면을 열 수 없어요.<br>크롬이나 엣지에서 열어 주세요.</p></section>
+<section id="boot" class="layer"><p id="bootText">장비 챙기는 중</p></section>
+
+<script src="js/three.js"></script>
+<script src="js/tuning.js"></script>
+<script src="js/util.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/post.js"></script>
+<script src="js/city.js"></script>
+<script src="js/fight.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/director.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/sculpt.js"></script>
+<script src="js/models.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/townpaint.js"></script>
+<script src="js/town.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/mp4.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
